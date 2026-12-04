@@ -1,0 +1,25 @@
+# Environment & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.key
+*.pem
+
+# Generated local staging data (regenerated via data/generate_partner_logistics_data.py)
+data/generated/
+*.parquet
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp

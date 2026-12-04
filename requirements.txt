@@ -1,0 +1,8 @@
+pyiceberg[pyarrow,gcsfs]>=0.9.0
+google-auth>=2.35.0
+google-cloud-bigquery>=3.27.0
+google-cloud-storage>=2.18.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+requests>=2.32.0
+matplotlib>=3.9.0
