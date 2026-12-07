@@ -19,8 +19,8 @@ WITH before_fix_v1 AS (
     s.carrier_id,
     COUNTIF(s.sla_breached) AS vip_sla_breached_orders,
     ROUND(SUM(CASE WHEN s.sla_breached THEN o.net_amount_usd ELSE 0 END), 2) AS vip_revenue_at_risk_usd
-  FROM `YOUR_PROJECT_ID.auraretail_lakehouse.fulfillment.partner_shipments`
-    FOR SYSTEM_TIME AS OF TIMESTAMP 'SNAPSHOT_V1_TIMESTAMP' AS s
+  FROM `YOUR_PROJECT_ID.auraretail_lakehouse.fulfillment.partner_shipments` AS s
+    FOR SYSTEM_TIME AS OF TIMESTAMP 'SNAPSHOT_V1_TIMESTAMP'
   INNER JOIN `YOUR_PROJECT_ID.auraretail_ds.orders` AS o
     ON s.order_id = o.order_id
   INNER JOIN `YOUR_PROJECT_ID.auraretail_ds.customers` AS c

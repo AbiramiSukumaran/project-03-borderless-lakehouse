@@ -26,9 +26,10 @@ Read this reference only when a learner encounters an error during the lab.
    - Fix: Run `gcloud auth application-default login` (or verify Cloud Shell ADC), confirm `credentialMode: VENDED_CREDENTIALS` via `gcloud biglake iceberg catalogs describe "${LAKEHOUSE_CATALOG_ID}"`, and re-run `./infra/02_create_lakehouse_catalog.sh`.
 6. **PyIceberg fails with `ModuleNotFoundError: No module named 'pyiceberg'` or missing `pyarrow`/`gcsfs`:**
    - Fix: Run `pip install -r requirements.txt` (installs `pyiceberg[pyarrow,gcsfs]>=0.9.0`, `google-auth`, and `pyarrow`).
-7. **BigQuery Time Travel query (`FOR SYSTEM_TIME AS OF`) returns `Invalid snapshot time` or identical numbers for v1 and current:**
-   - Cause: The timestamp pasted into `sql/02_bq_time_travel_audit.sql` is *before* Snapshot v1 committed or *after* Snapshot v2 committed.
-   - Fix: Run `source .env && python3 scripts/01_pyiceberg_vended_reader.py` and copy the exact `v1` UTC timestamp (`committed_at`) or switch to `FOR SYSTEM_VERSION AS OF <v1_snapshot_id>`.
+7. **BigQuery Time Travel query (`FOR SYSTEM_TIME AS OF`) returns syntax error `Expected ")" but got keyword AS` or `Invalid snapshot time` / zero delta:**
+   - Cause (syntax): In BigQuery GoogleSQL, the table alias **must** come **before** `FOR SYSTEM_TIME AS OF` (`FROM \`p.c.n.t\` AS s FOR SYSTEM_TIME AS OF TIMESTAMP '...'`), not after.
+   - Cause (snapshot time): The timestamp pasted into `sql/02_bq_time_travel_audit.sql` is truncated to whole seconds (milliseconds *before* Snapshot v1 committed) or is *after* Snapshot v2 committed.
+   - Fix: Preserve fractional seconds (`%Y-%m-%d %H:%M:%S.%f UTC`) or add `+1 SECOND` via `TIMESTAMP_ADD(TIMESTAMP '...', INTERVAL 1 SECOND)`, or run `source .env && python3 scripts/01_pyiceberg_vended_reader.py` to confirm the exact `v1` UTC timestamp.
 8. **BigQuery Studio / Colab Enterprise asks for a runtime template at Stage 5:**
    - Cause: Fresh GCP projects do not have pre-existing custom runtime templates.
    - Fix: In BigQuery Studio UI, upload the notebook under **Explorer → Notebooks → Upload notebook** and click **Connect** to use the auto-provisioned **Default runtime** (`e2-standard-4`). Never assume unrelated custom templates exist. If running via `gcloud colab` CLI, create `auraretail-default-template` explicitly or execute the SQL files directly via `bq query --use_legacy_sql=false`.
