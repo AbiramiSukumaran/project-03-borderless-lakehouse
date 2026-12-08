@@ -21,11 +21,31 @@ from __future__ import annotations
 import datetime as dt
 import os
 import sys
+from pathlib import Path
 
 import google.auth
 import google.auth.transport.requests
 from pyiceberg.catalog import load_catalog
 from pyiceberg.expressions import EqualTo
+
+
+def load_dotenv() -> None:
+    """Loads repo-root .env into os.environ without overwriting explicit exports."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].strip()
+        key, val = line.split("=", 1)
+        key, val = key.strip(), val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        if key:
+            os.environ.setdefault(key, val)
 
 
 def get_google_access_token() -> tuple[str, str]:
@@ -43,6 +63,7 @@ def get_google_access_token() -> tuple[str, str]:
 
 
 def main() -> None:
+    load_dotenv()
     token, project_id = get_google_access_token()
     catalog_id = os.environ.get("LAKEHOUSE_CATALOG_ID", "auraretail_lakehouse")
     namespace = os.environ.get("ICEBERG_NAMESPACE", "fulfillment")
