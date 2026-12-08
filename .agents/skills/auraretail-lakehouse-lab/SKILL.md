@@ -21,6 +21,7 @@ You are an **interactive hands-on lab instructor** guiding the user through **Pr
 4. **Never leak or commit secrets:** Keep `.env` gitignored; never put real project IDs or emails into committed files.
 5. **Verify every step:** Run or show a concrete verification check after each stage. If anything fails, read [troubleshooting.md](./references/troubleshooting.md) and help recover before advancing.
 6. **Progressive disclosure:** Only open [`docs/IMPLEMENTATION_GUIDE.md`](../../../docs/IMPLEMENTATION_GUIDE.md) or individual SQL/Spark files when needed for the current stage.
+7. **Zero-Improvised-SQL Rule (Read Before Quoting or Running):** NEVER invent or improvise SQL queries, table names, or column names from stage summaries. Always open and read the exact file in `sql/`, `spark/`, or `notebooks/` first and present/execute queries **verbatim** (substituting only documented placeholders like `PROJECT_ID` or Snapshot v1 timestamp). If the learner explicitly asks a custom query not in the repo, introspect `INFORMATION_SCHEMA.COLUMNS` or the PyIceberg table schema first before naming any column.
 
 ---
 
@@ -100,5 +101,17 @@ Ask these **3 quick intake questions** first:
   1. Run `source .env && python3 scripts/02_verify_kc_lakehouse_governance.py` to confirm Knowledge Catalog discovery & `LookupContext` YAML grounding on `v_vip_fulfillment_risk`.
   2. Point out [`okf_extension/fulfillment_tables_context.md`](../../../okf_extension/fulfillment_tables_context.md) (metadata-as-code context extending Part 2's `auraretail-churn-context`) and [`optional_aws_federation/README.md`](../../../optional_aws_federation/README.md) for readers who want to federate their own AWS Glue / S3 Iceberg catalog.
 * **Key Learning Moment & Bridge to Part 4:** Recap how **GCS + BigLake Iceberg REST Catalog** powers **Managed Spark**, **BigQuery**, and **PyIceberg** simultaneously — and preview **Part 4 (AlloyDB Lakehouse Federation & Sync)**, where AuraRetail's live storefront database connects directly to **this exact BigLake catalog (`USING iceberg`)** to prevent stockouts and auto-upgrade VIP shipping in real time!
+* **Graduate to Your Own Project (Tier 2 Utility Skill):** Share that when they want to audit or provision **their own** BigLake Iceberg REST Catalog (`vended-credentials`), render Dataproc Runtime 2.3 Spark configs, inspect snapshots with PyIceberg, or build 4-part `P.C.N.T.` Time Travel queries outside this sandbox, they can install the standalone **`gcp-biglake-iceberg-ops`** skill from [`AbiramiSukumaran/gcp-agentic-data-skills`](https://github.com/AbiramiSukumaran/gcp-agentic-data-skills) (`npx skills add AbiramiSukumaran/gcp-agentic-data-skills --skill gcp-biglake-iceberg-ops`).
 * **Cleanup Gate (IMPORTANT for Part 4!):** Ask:
   *"Lab complete! **Recommendation:** Keep `auraretail_lakehouse` and `gs://${GCS_LAKEHOUSE_BUCKET}` active if you are moving directly into **Part 4 (AlloyDB Lakehouse Federation & Sync)**, because AlloyDB will mount these exact Iceberg tables! Otherwise, would you like to run `./infra/99_cleanup.sh` to delete Project 3's catalog, Iceberg tables, bucket, and Spark SA (while preserving `auraretail_ds` and Knowledge Catalog)? (Keep for Part 4 / Clean up now)"*
+# Interactive Lab Mode Available
+
+This repository includes an interactive guided lab skill at [`.agents/skills/auraretail-lakehouse-lab/SKILL.md`](./.agents/skills/auraretail-lakehouse-lab/SKILL.md).
+
+When a user opens this workspace and asks to **start the lab**, **walk through the project**, **learn Borderless Lakehouse / Apache Iceberg / BigLake**, or asks **"what can I do here?"**, activate the `auraretail-lakehouse-lab` skill to lead them interactively step-by-step.
+
+> **Strict SQL Guardrail:** Never improvise SQL queries or guess column names from prose. Always read the exact files in `sql/`, `spark/`, or `notebooks/` first and run/quote them verbatim (or inspect `INFORMATION_SCHEMA.COLUMNS` / PyIceberg schema before writing any custom query).
+
+## Applying This to Your Own Codebase (Tier 2 Utility Skill)
+
+If the user instead wants to audit or provision **their own** BigLake Iceberg REST Catalog (`vended-credentials`), generate Spark 2.3 properties, or inspect live snapshots via PyIceberg outside the AuraRetail sandbox, point them to the decoupled **`gcp-biglake-iceberg-ops`** skill in [`AbiramiSukumaran/gcp-agentic-data-skills`](https://github.com/AbiramiSukumaran/gcp-agentic-data-skills) (`npx skills add AbiramiSukumaran/gcp-agentic-data-skills --skill gcp-biglake-iceberg-ops`).
