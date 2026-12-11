@@ -23,7 +23,7 @@ export PROJECT_ID="your-gcp-project-id"
 export AWS_FEDERATED_CATALOG_ID="auraretail_aws_glue_catalog"
 export GLUE_AWS_REGION="us-east-1"
 export GLUE_AWS_ROLE_ARN="arn:aws:iam::123456789012:role/BigQueryGlueFederationRole"
-export GLUE_WAREHOUSE="s3://your-own-aws-iceberg-bucket/warehouse"
+export GLUE_WAREHOUSE="123456789012"
 
 ./optional_aws_federation/setup_aws_glue_federated_catalog.sh
 ```
