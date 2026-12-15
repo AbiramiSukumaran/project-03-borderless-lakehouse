@@ -8,10 +8,17 @@
 --
 -- Instructions:
 --   Replace `SNAPSHOT_V1_TIMESTAMP` below with the exact UTC `committed_at`
---   timestamp (or switch `FOR SYSTEM_TIME AS OF` to `FOR SYSTEM_VERSION AS OF
---   <SNAPSHOT_V1_ID>`) printed by `spark/02_acid_update_and_schema_evolve.py`
+--   timestamp, including milliseconds (BigQuery supports only
+--   `FOR SYSTEM_TIME AS OF`), printed by `spark/02_acid_update_and_schema_evolve.py`
 --   or `scripts/01_pyiceberg_vended_reader.py`.
 -- =============================================================================
+
+-- BigQuery rejects a query that references the same table both with and
+-- without `FOR SYSTEM_TIME AS OF`, so Snapshot v1 is captured in a temp table first.
+CREATE TEMP TABLE shipments_v1 AS
+SELECT order_id, carrier_id, sla_breached
+FROM `YOUR_PROJECT_ID.auraretail_lakehouse.fulfillment.partner_shipments`
+  FOR SYSTEM_TIME AS OF TIMESTAMP 'SNAPSHOT_V1_TIMESTAMP';
 
 WITH before_fix_v1 AS (
   SELECT
@@ -19,8 +26,7 @@ WITH before_fix_v1 AS (
     s.carrier_id,
     COUNTIF(s.sla_breached) AS vip_sla_breached_orders,
     ROUND(SUM(CASE WHEN s.sla_breached THEN o.net_amount_usd ELSE 0 END), 2) AS vip_revenue_at_risk_usd
-  FROM `YOUR_PROJECT_ID.auraretail_lakehouse.fulfillment.partner_shipments` AS s
-    FOR SYSTEM_TIME AS OF TIMESTAMP 'SNAPSHOT_V1_TIMESTAMP'
+  FROM shipments_v1 AS s
   INNER JOIN `YOUR_PROJECT_ID.auraretail_ds.orders` AS o
     ON s.order_id = o.order_id
   INNER JOIN `YOUR_PROJECT_ID.auraretail_ds.customers` AS c
