@@ -108,14 +108,13 @@ def main() -> None:
         op = snap.summary.operation.value if snap.summary else "unknown"
         print(
             f"      v{idx} | snapshot_id={snap.snapshot_id} | "
-            f"committed_at={ts_utc.strftime('%Y-%m-%d %H:%M:%S UTC')} | op={op}"
+            f"committed_at={ts_utc.strftime('%Y-%m-%d %H:%M:%S.%f UTC')} | op={op}"
         )
 
     if snapshots:
         v1_ts = dt.datetime.fromtimestamp(snapshots[0].timestamp_ms / 1000.0, tz=dt.timezone.utc)
         print("\n      BigQuery Time Travel Audit Hint (paste into sql/02_bq_time_travel_audit.sql):")
-        print(f"      FOR SYSTEM_TIME AS OF TIMESTAMP '{v1_ts.strftime('%Y-%m-%d %H:%M:%S UTC')}'")
-        print(f"      -- OR: FOR SYSTEM_VERSION AS OF {snapshots[0].snapshot_id}")
+        print(f"      FOR SYSTEM_TIME AS OF TIMESTAMP '{v1_ts.strftime('%Y-%m-%d %H:%M:%S.%f UTC')}'")
 
     # Live vended-credential PyArrow scan of critical stockout hubs
     print(f"\n[4/4] Live Zero-Copy PyArrow Scan via Vended Credentials (`{namespace}.warehouse_inventory`):")
