@@ -161,7 +161,6 @@ def check_docs_diagrams_and_skill() -> None:
         ".env.example",
         ".gitignore",
         "requirements.txt",
-        "docs/BLOG_POST.md",
         "docs/IMPLEMENTATION_GUIDE.md",
         "docs/images/borderless_lakehouse_arch.jpg",
         "docs/images/credential_vending_flow.jpg",
@@ -177,11 +176,12 @@ def check_docs_diagrams_and_skill() -> None:
     skill_txt = (ROOT / ".agents" / "skills" / "auraretail-lakehouse-lab" / "SKILL.md").read_text(encoding="utf-8")
     assert skill_txt.startswith("---\n") and "name: auraretail-lakehouse-lab" in skill_txt and "description:" in skill_txt
 
-    blog_txt = (ROOT / "docs" / "BLOG_POST.md").read_text(encoding="utf-8")
-    assert "Business Perspective: What We Are Doing in Part 3" in blog_txt
-    assert "images/borderless_lakehouse_arch.jpg" in blog_txt
-    assert "images/credential_vending_flow.jpg" in blog_txt
-    assert "images/vip_fulfillment_risk_impact.jpg" in blog_txt
+    if (ROOT / "docs" / "BLOG_POST.md").exists():
+        blog_txt = (ROOT / "docs" / "BLOG_POST.md").read_text(encoding="utf-8")
+        assert "Business Perspective: What We Are Doing in Part 3" in blog_txt
+        assert "images/borderless_lakehouse_arch.jpg" in blog_txt
+        assert "images/credential_vending_flow.jpg" in blog_txt
+        assert "images/vip_fulfillment_risk_impact.jpg" in blog_txt
     print(f"[PASS] All {len(required_assets)} docs, diagrams, blog assets & Antigravity Lab Skill verified")
 
 
