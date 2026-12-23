@@ -68,17 +68,23 @@ fi
 
 echo "    BigLake Catalog SA: ${CATALOG_SA}"
 # Retry briefly to handle eventual consistency right after SA creation
+IAM_BOUND=0
 for ATTEMPT in 1 2 3 4; do
   if gcloud storage buckets add-iam-policy-binding "gs://${GCS_LAKEHOUSE_BUCKET}" \
     --member="serviceAccount:${CATALOG_SA}" \
     --role="roles/storage.objectUser" \
     --condition=None \
     --quiet >/dev/null 2>&1; then
+    IAM_BOUND=1
     break
   fi
   echo "    Waiting for SA propagation before binding bucket IAM (attempt ${ATTEMPT}/4)..."
   sleep 8
 done
+if [ "${IAM_BOUND}" -ne 1 ]; then
+  echo "ERROR: Failed to bind roles/storage.objectUser for ${CATALOG_SA} after 4 attempts." >&2
+  exit 1
+fi
 
 # Grant Spark SA staging/deps access on the bucket (for reading CSV staging + Dataproc deps-bucket)
 echo "    Granting Spark SA staging/deps bucket access (analysts still have ZERO direct bucket IAM)..."
